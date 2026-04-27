@@ -216,7 +216,8 @@
 			interrupts = <GIC_SPI 168 IRQ_TYPE_EDGE_RISING>;
 			mboxes = <&apcs 0>;
 			qcom,smd-edge = <15>;
-
+			compatible = "qcom,rpm-msm8953", "qcom,smd-rpm";
+			
 			rpm_requests: rpm-requests {
 				compatible = "qcom,rpm-msm8953", "qcom,smd-rpm";
 				qcom,smd-channels = "rpm_requests";

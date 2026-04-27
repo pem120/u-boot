@@ -73,26 +73,38 @@
 //	return 0;
 //}
 
-static ulong msm8953_set_rate(struct clk *clk, ulong rate)
-{
-	//struct msm_clk_priv *priv = dev_get_priv(clk->dev);
-
-	switch (clk->id) {
-	case GCC_BLSP1_UART1_APPS_CLK: /* UART1 */
-		//msm8953_clk_init_uart(priv->base, clk->id);
-		return 7372800;
-	default:
-		return 0;
-	}
-}
-
 static const struct gate_clk msm8953_clks[] = {
-	GATE_CLK_POLLED(GCC_PRNG_AHB_CLK,	0x45004, BIT(8), 0x13004),
-	GATE_CLK_POLLED(GCC_SDCC1_AHB_CLK,	0x4201c, BIT(0), 0x4201c),
-	GATE_CLK_POLLED(GCC_SDCC1_APPS_CLK,	0x42018, BIT(0), 0x42018),
-	GATE_CLK_POLLED(GCC_SDCC2_AHB_CLK,	0x4301c, BIT(0), 0x4301c),
-	GATE_CLK_POLLED(GCC_SDCC2_APPS_CLK,	0x43018, BIT(0), 0x43018),
+	GATE_CLK_POLLED(GCC_PRNG_AHB_CLK, 0x45004, BIT(8), 0x13004),
+	GATE_CLK_POLLED(GCC_SDCC1_AHB_CLK, 0x4201c, BIT(0), 0x4201c),
+	GATE_CLK_POLLED(GCC_SDCC1_APPS_CLK, 0x42018, BIT(0), 0x42018),
+	GATE_CLK_POLLED(GCC_SDCC2_AHB_CLK, 0x4301c, BIT(0), 0x4301c),
+	GATE_CLK_POLLED(GCC_SDCC2_APPS_CLK, 0x43018, BIT(0), 0x43018),
+
+	GATE_CLK_POLLED(GCC_USB30_MASTER_CLK, 0x3f000, BIT(0), 0x3f000),
+	GATE_CLK_POLLED(GCC_USB30_MOCK_UTMI_CLK, 0x3f008, BIT(0), 0x3f008),
+	GATE_CLK_POLLED(GCC_USB30_SLEEP_CLK, 0x3f004, BIT(0), 0x3f004),
+	GATE_CLK_POLLED(GCC_USB3_AUX_CLK, 0x50004, BIT(0), 0x50004),
+	GATE_CLK_POLLED(GCC_USB3_PIPE_CLK, 0x50008, BIT(0), 0x50008),
+	GATE_CLK_POLLED(GCC_USB_PHY_CFG_AHB_CLK, 0x50020, BIT(0), 0x50020),
+	GATE_CLK_POLLED(GCC_USB_SS_REF_CLK, 0x5000c, BIT(0), 0x5000c),
+	GATE_CLK_POLLED(GCC_PCNOC_USB3_AXI_CLK, 0x3f038, BIT(0), 0x3f038),
+	GATE_CLK_POLLED(GCC_QUSB_REF_CLK, 0x41030, BIT(0), 0x41030),
+
 };
+static int msm8953_clk_init_sdc(struct msm_clk_priv *priv, int slot, uint rate)
+{
+	int div = 15; /* 100MHz default */
+
+	if (rate == 200000000)
+		div = 4;
+
+	/* 800Mhz/div, gpll0 */
+	//clk_rcg_set_rate_mnd(priv->base, SDCC_CMD_RCGR(slot), div, 0, 0,
+	//		     CFG_CLK_SRC_GPLL0, 8);
+	//clk_enable_gpll0(priv->base, &gpll0_vote_clk);
+
+	return rate;
+}
 
 static int msm8953_enable(struct clk *clk)
 {
@@ -106,6 +118,31 @@ static int msm8953_enable(struct clk *clk)
 	debug("%s: enabling clock %s\n", __func__, msm8953_clks[clk->id].name);
 
 	return qcom_gate_clk_en(priv, clk->id);
+}
+
+static ulong msm8953_set_rate(struct clk *clk, ulong rate)
+{
+	//struct msm_clk_priv *priv = dev_get_priv(clk->dev);
+
+	switch (clk->id) {
+	case GCC_BLSP1_UART1_APPS_CLK: /* UART1 */
+		//msm8953_clk_init_uart(priv->base, clk->id);
+		return 7372800;
+	case GCC_SDCC1_APPS_CLK:
+		return rate;
+	case GCC_SDCC2_APPS_CLK:
+		return rate;
+
+	case GCC_USB30_MASTER_CLK:
+		return rate;
+	case GCC_USB30_MOCK_UTMI_CLK:
+		return rate;
+
+	case GCC_USB3_PIPE_CLK:
+		return rate;
+	default:
+		return 0;
+	}
 }
 
 static struct msm_clk_data msm8953_clk_data = {

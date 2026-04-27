@@ -12,24 +12,15 @@
 
 #define MAX_PIN_NAME_LEN 32
 static char pin_name[MAX_PIN_NAME_LEN] __section(".data");
-static const char * const msm_pinctrl_pins[] = {
-	"qdsd_clk",
-	"qdsd_cmd",
-	"qdsd_data0",
-	"qdsd_data1",
-	"qdsd_data2",
-	"qdsd_data3",
-	"sdc1_clk",
-	"sdc1_cmd",
-	"sdc1_data",
-	"sdc1_rclk",
-	"sdc2_clk",
-	"sdc2_cmd",
-	"sdc2_data",
+static const char *const msm_pinctrl_pins[] = {
+	"qdsd_clk",   "qdsd_cmd", "qdsd_data0", "qdsd_data1", "qdsd_data2",
+	"qdsd_data3", "sdc1_clk", "sdc1_cmd",	"sdc1_data",  "sdc1_rclk",
+	"sdc2_clk",   "sdc2_cmd", "sdc2_data",
 };
 
 static const struct pinctrl_function msm_pinctrl_functions[] = {
-	{"blsp_uart2", 2},
+	{ "gpio", 0 },
+	{ "blsp_uart2", 2 },
 };
 
 static const char *msm8953_get_function_name(struct udevice *dev,
@@ -72,9 +63,10 @@ static const struct udevice_id msm_pinctrl_ids[] = {
 };
 
 U_BOOT_DRIVER(pinctrl_msm8953) = {
-	.name		= "pinctrl_msm8953",
-	.id		= UCLASS_NOP,
-	.of_match	= msm_pinctrl_ids,
-	.ops		= &msm_pinctrl_ops,
-	.bind		= msm_pinctrl_bind,
+	.name = "pinctrl_msm8953",
+	.id = UCLASS_NOP,
+	.of_match = msm_pinctrl_ids,
+	.ops = &msm_pinctrl_ops,
+	.bind = msm_pinctrl_bind,
+	.flags = DM_FLAG_PRE_RELOC,
 };

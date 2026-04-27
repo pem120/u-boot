@@ -24,25 +24,26 @@
 		#size-cells = <2>;
 		ranges;
 
-		framebuffer@90001000 {
-			compatible = "simple-framebuffer";
-			reg = <0 0x90001000 0 (1920 * 2280 * 3)>;
+		//framebuffer@90001000 {
+		//	compatible = "simple-framebuffer";
+		//	reg = <0 0x90001000 0 (1080 * 2280 * 3)>;
 
-			width = <1080>;
-			height = <2280>;
-			stride = <(1080 * 3)>;
-			format = "r8g8b8";
+		//	width = <1080>;
+		//	height = <2280>;
+		//	stride = <(1080 * 3)>;
+		//	format = "x8r8g8b8";
 
-			power-domains = <&gcc MDSS_GDSC>;
+		//	//power-domains = <&gcc MDSS_GDSC>;
 
-			clocks = <&gcc GCC_MDSS_AHB_CLK>,
-				 <&gcc GCC_MDSS_AXI_CLK>,
-				 <&gcc GCC_MDSS_VSYNC_CLK>,
-				 <&gcc GCC_MDSS_MDP_CLK>,
-				 <&gcc GCC_MDSS_BYTE0_CLK>,
-				 <&gcc GCC_MDSS_PCLK0_CLK>,
-				 <&gcc GCC_MDSS_ESC0_CLK>;
-		};
+		//	//clocks = <&gcc GCC_MDSS_AHB_CLK>,
+		//	//	 <&gcc GCC_MDSS_AXI_CLK>,
+		//	//	 <&gcc GCC_MDSS_VSYNC_CLK>,
+		//	//	 <&gcc GCC_MDSS_MDP_CLK>,
+		//	//	 <&gcc GCC_MDSS_BYTE0_CLK>,
+		//	//	 <&gcc GCC_MDSS_PCLK0_CLK>,
+		//	//	 <&gcc GCC_MDSS_ESC0_CLK>;
+		//	status="disabled";
+		//};
 	};
 
 	gpio-keys {
@@ -288,7 +289,7 @@
 &sdhc_1 {
 	vmmc-supply = <&pm8953_l8>;
 	vqmmc-supply = <&pm8953_l5>;
-
+	clock-frequency = <384000000>;
 	status = "okay";
 };
 
@@ -301,7 +302,7 @@
 	pinctrl-names = "default", "sleep";
 	pinctrl-0 = <&sdc2_clk_on &sdc2_cmd_on &sdc2_data_on &sdc2_cd_on>;
 	pinctrl-1 = <&sdc2_clk_off &sdc2_cmd_off &sdc2_data_off &sdc2_cd_off>;
-
+	clock-frequency = <25000000>;
 	status = "okay";
 };
 
@@ -318,6 +319,7 @@
 
 &usb3 {
 	status = "okay";
+	dr_mode = "peripheral";
 };
 
 &usb3_dwc3 {
