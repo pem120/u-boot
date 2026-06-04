@@ -8,30 +8,26 @@ from binman.entry import Entry
 from binman.etype.section import Entry_section
 from dtoc import fdt_util
 
-
-BOOT_MAGIC = b'ANDROID!'
+BOOT_MAGIC = b"ANDROID!"
 BOOT_NAME_SIZE = 16
 BOOT_ARGS_SIZE = 512
 IMAGE_ID_SIZE = 32
 BOOT_EXTRA_ARGS_SIZE = 1024
 
-BOOT_IMAGE_HEADER_V0 = '<{}s10I{}s{}s{}s'.format(len(BOOT_MAGIC),
-                                                    BOOT_NAME_SIZE,
-                                                    BOOT_ARGS_SIZE,
-                                                    IMAGE_ID_SIZE)
+BOOT_IMAGE_HEADER_V0 = "<{}s10I{}s{}s{}s".format(
+    len(BOOT_MAGIC), BOOT_NAME_SIZE, BOOT_ARGS_SIZE, IMAGE_ID_SIZE
+)
 BOOT_IMAGE_HEADER_V0_SIZE = struct.calcsize(BOOT_IMAGE_HEADER_V0)
-BOOT_IMAGE_HEADER_V2 = (BOOT_IMAGE_HEADER_V0 +
-                        '{}sIQIIQ'.format(BOOT_EXTRA_ARGS_SIZE))
+BOOT_IMAGE_HEADER_V2 = BOOT_IMAGE_HEADER_V0 + "{}sIQIIQ".format(BOOT_EXTRA_ARGS_SIZE)
 BOOT_IMAGE_HEADER_V2_SIZE = struct.calcsize(BOOT_IMAGE_HEADER_V2)
 
-SEANDROIDENFORCE = b'SEANDROIDENFORCE'
 
 def _align_up(value, align):
     return (value + align - 1) & ~(align - 1)
 
 
 def _pad(data, align):
-    return data + b'\0' * (_align_up(len(data), align) - len(data))
+    return data + b"\0" * (_align_up(len(data), align) - len(data))
 
 
 class Entry_android_boot(Entry_section):
@@ -41,9 +37,6 @@ class Entry_android_boot(Entry_section):
 
     A kernel payload, optional ramdisk payload can be supplied. A DTB payload
     can also be provided when header_version == v2.
-
-    Vendor-specific payloads are also supported. These are non-standard
-    v0 images with a special DT container format appended.
 
     Properties / Entry arguments:
         - header-version: Android boot image header version, must be 0 or 2,
@@ -57,14 +50,11 @@ class Entry_android_boot(Entry_section):
         - os-version: Encoded Android OS version and patch level, defaults to 0
         - boot-name: Android boot image board name
         - cmdline: Android boot command line
-          used by header version 0 only
-        - append-seandroid-enforce: Append Samsung SEANDROIDENFORCE trailer,
 
     This entry uses the following subnodes:
         - kernel: section containing the executable payload
         - dtb: section containing the DTB payload, used by header version 2 only
         - ramdisk: optional section containing a ramdisk payload
-        - vendor-dt: legacy vendor DT payload, used by header version 0 only
 
     Example::
         A v2 abootimg with control FDT placed in the DTB section:
@@ -111,129 +101,59 @@ class Entry_android_boot(Entry_section):
                 };
             };
         };
-
-        A legacy QCDT abootimg, the kind msm8916 bootloaders expect:
-
-        android-boot {
-            base = <0x80000000>;
-            append-seandroid-enforce;
-
-            kernel {
-                u-boot {
-                    no-expanded;
-                };
-            };
-
-            ramdisk {
-                fill {
-                    size = <1>;
-                };
-            };
-
-            vendor-dt {
-                qcdt {
-                    dtb-0 {
-                        qcom,msm-id = <206 0>;
-                        qcom,board-id = <0xce08ff01 1>;
-
-                        u-boot-dtb {
-                        };
-                    };
-                };
-            };
-        };
-
-        A legacy DTBH abootimg, the kind some Samsung bootloaders expect:
-
-        android-boot {
-            header-version = <0>;
-
-            kernel {
-                u-boot-nodtb {
-                };
-            };
-
-            vendor-dt {
-                dtbh {
-                    dtb-0 {
-                        u-boot-dtb {
-                        };
-                    };
-                };
-            };
-        };
     """
 
     def ReadNode(self):
         super().ReadNode()
-        self.header_version = fdt_util.GetInt(self._node, 'header-version', 0)
-        self.page_size = fdt_util.GetInt(self._node, 'page-size', 2048)
-        self.base = self._GetIntCells('base', 0x10000000)
-        self.kernel_offset = self._GetIntCells('kernel-offset', 0x00008000)
-        self.ramdisk_offset = self._GetIntCells('ramdisk-offset', 0x01000000)
-        self.tags_offset = self._GetIntCells('tags-offset', 0x00000100)
-        self.dtb_offset = self._GetIntCells('dtb-offset', 0x01f00000)
-        self.os_version = fdt_util.GetInt(self._node, 'os-version', 0)
-        self.boot_name = fdt_util.GetString(self._node, 'boot-name', '')
-        self.cmdline = fdt_util.GetString(self._node, 'cmdline', '')
-        self.append_seandroid = fdt_util.GetBool(self._node,
-                                                 'append-seandroid-enforce')
-        self.vendor_dt_node = self._node.FindNode('vendor-dt')
+        self.header_version = fdt_util.GetInt(self._node, "header-version", 0)
+        self.page_size = fdt_util.GetInt(self._node, "page-size", 2048)
+        self.base = self._GetIntCells("base", 0x10000000)
+        self.kernel_offset = self._GetIntCells("kernel-offset", 0x00008000)
+        self.ramdisk_offset = self._GetIntCells("ramdisk-offset", 0x01000000)
+        self.tags_offset = self._GetIntCells("tags-offset", 0x00000100)
+        self.dtb_offset = self._GetIntCells("dtb-offset", 0x01F00000)
+        self.os_version = fdt_util.GetInt(self._node, "os-version", 0)
+        self.boot_name = fdt_util.GetString(self._node, "boot-name", "")
+        self.cmdline = fdt_util.GetString(self._node, "cmdline", "")
 
         if self.header_version not in (0, 2):
-            self.Raise('Only Android boot image header versions 0 and 2 are '
-                       'supported')
+            self.Raise(
+                "Only Android boot image header versions 0 and 2 are " "supported"
+            )
         if self.page_size <= 0 or self.page_size & (self.page_size - 1):
-            self.Raise('page-size must be a power of two')
-        if 'kernel' not in self._entries:
+            self.Raise("page-size must be a power of two")
+        if "kernel" not in self._entries:
             self.Raise("Missing required subnode 'kernel'")
 
         if self.header_version == 0:
             if self.page_size < BOOT_IMAGE_HEADER_V0_SIZE:
-                self.Raise('page-size must fit the Android boot image header')
-            if 'dtb' in self._entries:
+                self.Raise("page-size must fit the Android boot image header")
+            if "dtb" in self._entries:
                 self.Raise("Subnode 'dtb' requires header-version 2")
-            if self.vendor_dt_node and self.os_version:
-                self.Raise("os_version not allowed when vendor-dt is in use")
         else:
             # v2
             if self.page_size < BOOT_IMAGE_HEADER_V2_SIZE:
-                self.Raise('page-size must fit the Android boot image header')
-            if 'dtb' not in self._entries:
+                self.Raise("page-size must fit the Android boot image header")
+            if "dtb" not in self._entries:
                 self.Raise("Missing required subnode 'dtb'")
-            if self.append_seandroid:
-                self.Raise("Property 'append-seandroid-enforce' requires "
-                           "header-version 0")
-            if self.vendor_dt_node:
-                self.Raise("Subnode 'vendor-dt' requires header-version 0")
 
     def ReadEntries(self):
         for node in self._node.subnodes:
             if self.IsSpecialSubnode(node):
                 continue
-
-            if node.name == 'vendor-dt':
-                self._ReadVendorDtEntries(node)
-                continue
-
-            if node.name not in ('kernel', 'ramdisk', 'dtb'):
+            if node.name not in ("kernel", "ramdisk", "dtb"):
                 self.Raise("Unexpected subnode '%s'" % node.name)
 
-            entry = Entry.Create(self, node, etype='section',
-                                 expanded=self.GetImage().use_expanded,
-                                 missing_etype=self.GetImage().missing_etype)
+            entry = Entry.Create(
+                self,
+                node,
+                etype="section",
+                expanded=self.GetImage().use_expanded,
+                missing_etype=self.GetImage().missing_etype,
+            )
             entry.ReadNode()
             entry.SetPrefix(self._name_prefix)
             self._entries[node.name] = entry
-
-    def _ReadVendorDtEntries(self, vendor_dt_node):
-        entry = Entry.Create(self, vendor_dt_node, etype='section',
-                             expanded=self.GetImage().use_expanded,
-                             missing_etype=self.GetImage().missing_etype)
-        entry.page_size = fdt_util.GetInt(self._node, 'page-size', 2048)
-        entry.ReadNode()
-        entry.SetPrefix(self._name_prefix)
-        self._entries[vendor_dt_node.name] = entry
 
     def _GetIntCells(self, propname, default):
         prop = self._node.props.get(propname)
@@ -242,8 +162,7 @@ class Entry_android_boot(Entry_section):
 
         values = prop.value if isinstance(prop.value, list) else [prop.value]
         if len(values) > 2:
-            self.Raise("Property '%s' must contain one or two cells" %
-                       propname)
+            self.Raise("Property '%s' must contain one or two cells" % propname)
 
         value = 0
         for cell in values:
@@ -254,34 +173,34 @@ class Entry_android_boot(Entry_section):
     def _GetAddr(self, offset, name, size=32):
         addr = self.base + offset
         if addr >= 1 << size:
-            self.Raise('%s address %#x does not fit in %d bits' %
-                       (name, addr, size))
+            self.Raise("%s address %#x does not fit in %d bits" % (name, addr, size))
 
         return addr
 
     @staticmethod
     def _CheckFit(name, data, size):
         if len(data) > size:
-            raise ValueError('%s is %d bytes, maximum is %d' %
-                             (name, len(data), size))
+            raise ValueError("%s is %d bytes, maximum is %d" % (name, len(data), size))
 
-        return data + b'\0' * (size - len(data))
+        return data + b"\0" * (size - len(data))
 
     @staticmethod
     def _BootId(*payloads):
         digest = hashlib.sha1()
         for data in payloads:
             digest.update(data)
-            digest.update(struct.pack('<I', len(data)))
+            digest.update(struct.pack("<I", len(data)))
 
-        return digest.digest() + b'\0' * 12
+        return digest.digest() + b"\0" * 12
 
     def _SplitCmdline(self):
-        cmdline = self.cmdline.encode('ascii') + b'\0'
-        return (self._CheckFit('cmdline', cmdline[:BOOT_ARGS_SIZE],
-                               BOOT_ARGS_SIZE),
-                self._CheckFit('extra-cmdline', cmdline[BOOT_ARGS_SIZE:],
-                               BOOT_EXTRA_ARGS_SIZE))
+        cmdline = self.cmdline.encode("ascii") + b"\0"
+        return (
+            self._CheckFit("cmdline", cmdline[:BOOT_ARGS_SIZE], BOOT_ARGS_SIZE),
+            self._CheckFit(
+                "extra-cmdline", cmdline[BOOT_ARGS_SIZE:], BOOT_EXTRA_ARGS_SIZE
+            ),
+        )
 
     def _GetEntryData(self, name, required):
         entry = self._entries.get(name)
@@ -291,7 +210,7 @@ class Entry_android_boot(Entry_section):
 
         return data
 
-    def _GetOptionalEntryData(self, name, required, default=b''):
+    def _GetOptionalEntryData(self, name, required, default=b""):
         entry = self._entries.get(name)
         if not entry:
             return default
@@ -302,96 +221,115 @@ class Entry_android_boot(Entry_section):
 
         return data
 
-    def _BuildVendorDt(self, required):
-        if not self.vendor_dt_node:
-            return b''
-        return self._GetEntryData('vendor-dt', required)
+    @staticmethod
+    def _BuildDtb(node):
+        import libfdt
+
+        fsw = libfdt.FdtSw()
+        fsw.INC_SIZE = 65536
+        fsw.finish_reservemap()
+
+        def _AddNode(in_node):
+            for pname, prop in in_node.props.items():
+                fsw.property(pname, prop.bytes)
+            for subnode in in_node.subnodes:
+                with fsw.add_node(subnode.name):
+                    _AddNode(subnode)
+
+        with fsw.add_node(""):
+            _AddNode(node)
+            if not node.FindNode("chosen"):
+                with fsw.add_node("chosen"):
+                    pass
+        fdt = fsw.as_fdt()
+        fdt.pack()
+        return bytes(fdt.as_bytearray())
 
     def _BuildV0SectionData(self, required):
-        kernel = self._GetEntryData('kernel', required)
+        kernel = self._GetEntryData("kernel", required)
         if kernel is None:
             return None
-        vendor_dt = self._BuildVendorDt(required)
-        if vendor_dt is None:
-            return None
-        ramdisk = self._GetOptionalEntryData('ramdisk', required)
+
+        ramdisk = self._GetOptionalEntryData("ramdisk", required)
         if ramdisk is None:
             return None
 
-        boot_name = self._CheckFit('boot-name', self.boot_name.encode('ascii'),
-                                   BOOT_NAME_SIZE)
-        cmdline = self._CheckFit('cmdline', self.cmdline.encode('ascii'),
-                                 BOOT_ARGS_SIZE)
+        boot_name = self._CheckFit(
+            "boot-name", self.boot_name.encode("ascii"), BOOT_NAME_SIZE
+        )
+        cmdline = self._CheckFit(
+            "cmdline", self.cmdline.encode("ascii"), BOOT_ARGS_SIZE
+        )
 
-        boot_id_payloads = [kernel, ramdisk, b'']
-        if self.vendor_dt_node:
-            boot_id_payloads.append(vendor_dt)
+        boot_id_payloads = [kernel, ramdisk, b""]
         image_id = self._BootId(*boot_id_payloads)
 
-        header = struct.pack(BOOT_IMAGE_HEADER_V0,
-                             BOOT_MAGIC,
-                             len(kernel),
-                             self._GetAddr(self.kernel_offset, 'kernel'),
-                             len(ramdisk),
-                             self._GetAddr(self.ramdisk_offset, 'ramdisk'),
-                             0, # second_len
-                             0, # second_offset
-                             self._GetAddr(self.tags_offset, 'tags'),
-                             self.page_size,
-                             len(vendor_dt),
-                             self.os_version,
-                             boot_name,
-                             cmdline,
-                             image_id)
+        header = struct.pack(
+            BOOT_IMAGE_HEADER_V0,
+            BOOT_MAGIC,
+            len(kernel),
+            self._GetAddr(self.kernel_offset, "kernel"),
+            len(ramdisk),
+            self._GetAddr(self.ramdisk_offset, "ramdisk"),
+            0,  # second_len
+            0,  # second_offset
+            self._GetAddr(self.tags_offset, "tags"),
+            self.page_size,
+            self.header_version,
+            self.os_version,
+            boot_name,
+            cmdline,
+            image_id,
+        )
 
         image = bytearray()
         image += _pad(header, self.page_size)
         image += _pad(kernel, self.page_size)
         image += _pad(ramdisk, self.page_size)
-        image += _pad(vendor_dt, self.page_size)
-        if self.append_seandroid:
-            image += SEANDROIDENFORCE
 
         return bytes(image)
 
     def _BuildV2SectionData(self, required):
-        kernel = self._GetEntryData('kernel', required)
+        kernel = self._GetEntryData("kernel", required)
         if kernel is None:
             return None
 
-        dtb = self._GetEntryData('dtb', required)
+        dtb = self._GetEntryData("dtb", required)
         if dtb is None:
             return None
 
-        ramdisk = self._GetOptionalEntryData('ramdisk', required)
+        ramdisk = self._GetOptionalEntryData("ramdisk", required)
         if ramdisk is None:
             return None
-        boot_name = self._CheckFit('boot-name', self.boot_name.encode('ascii'),
-                                   BOOT_NAME_SIZE)
+        boot_name = self._CheckFit(
+            "boot-name", self.boot_name.encode("ascii"), BOOT_NAME_SIZE
+        )
         cmdline, extra_cmdline = self._SplitCmdline()
-        image_id = self._BootId(kernel, ramdisk, b'', b'', dtb)
+        image_id = self._BootId(kernel, ramdisk, b"", b"", dtb)
 
-        header = struct.pack(BOOT_IMAGE_HEADER_V2,
-                             BOOT_MAGIC,
-                             len(kernel),
-                             self._GetAddr(self.kernel_offset, 'kernel'),
-                             len(ramdisk),
-                             self._GetAddr(self.ramdisk_offset, 'ramdisk'),
-                             0, # second_len
-                             0, # second_offset
-                             self._GetAddr(self.tags_offset, 'tags'),
-                             self.page_size,
-                             self.header_version,
-                             self.os_version,
-                             boot_name,
-                             cmdline,
-                             image_id,
-                             extra_cmdline,
-                             0, # recovery_dtbo_len
-                             0, # recovery_dtbo_offset
-                             BOOT_IMAGE_HEADER_V2_SIZE,
-                             len(dtb),
-                             self._GetAddr(self.dtb_offset, 'dtb', size=64))
+        header = struct.pack(
+            BOOT_IMAGE_HEADER_V2,
+            BOOT_MAGIC,
+            len(kernel),
+            self._GetAddr(self.kernel_offset, "kernel"),
+            len(ramdisk),
+            self._GetAddr(self.ramdisk_offset, "ramdisk"),
+            0,  # second_len
+            0,  # second_offset
+            self._GetAddr(self.tags_offset, "tags"),
+            self.page_size,
+            self.header_version,
+            self.os_version,
+            boot_name,
+            cmdline,
+            image_id,
+            extra_cmdline,
+            0,  # recovery_dtbo_len
+            0,  # recovery_dtbo_offset
+            BOOT_IMAGE_HEADER_V2_SIZE,
+            len(dtb),
+            self._GetAddr(self.dtb_offset, "dtb", size=64),
+        )
 
         image = bytearray()
         image += _pad(header, self.page_size)
