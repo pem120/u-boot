@@ -256,7 +256,7 @@ static const struct qusb2_phy_cfg msm8996_phy_cfg = {
 	.regs = sm6115_regs_layout,
 
 	.has_pll_test = true,
-	.se_clk_scheme_default = true,
+	.se_clk_scheme_default = false, // FIXME needs to be false for msm8953, probably gets that via tcsr syscon
 	.disable_ctrl = (CLAMP_N_EN | FREEZIO_N | POWER_DOWN),
 	.mask_core_ready = PLL_LOCKED,
 	.autoresume_en = BIT(3),
@@ -498,6 +498,8 @@ static struct phy_ops qusb2phy_ops = {
 };
 
 static const struct udevice_id qusb2phy_ids[] = {
+	{ .compatible = "qcom,msm8953-qusb2-phy",
+	  .data = (ulong)&msm8996_phy_cfg },
 	{ .compatible = "qcom,msm8996-qusb2-phy",
 	  .data = (ulong)&msm8996_phy_cfg },
 	{ .compatible = "qcom,qusb2-phy" },
