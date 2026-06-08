@@ -11,38 +11,42 @@
 /delete-node/ &adsp_fw_mem;
 /delete-node/ &qseecom_mem;
 /delete-node/ &wcnss_fw_mem;
+#include <dt-bindings/arm/qcom,ids.h>
 
 / {
 	model = "Xiaomi Mi A2 Lite";
-	compatible = "xiaomi,daisy", "qcom,msm8953";
+	//compatible = "xiaomi,sakura", "qcom,msm8953";
 	chassis-type = "handset";
-	qcom,msm-id = <293 0>;
-	qcom,board-id = <0x1000b 0x9>;
+	//qcom,msm-id = <293 0>;
+	//qcom,board-id = <0x1000b 0x9>;
+	qcom,msm-id = <QCOM_ID_MSM8953 0>;
+	qcom,board-id = <QCOM_BOARD_ID(QRD, 1, 0) 0>;
 
 	chosen {
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges;
 
-		framebuffer@90001000 {
-			compatible = "simple-framebuffer";
-			reg = <0 0x90001000 0 (1920 * 2280 * 3)>;
-
-			width = <1080>;
-			height = <2280>;
-			stride = <(1080 * 3)>;
-			format = "r8g8b8";
-
-			power-domains = <&gcc MDSS_GDSC>;
-
-			clocks = <&gcc GCC_MDSS_AHB_CLK>,
-				 <&gcc GCC_MDSS_AXI_CLK>,
-				 <&gcc GCC_MDSS_VSYNC_CLK>,
-				 <&gcc GCC_MDSS_MDP_CLK>,
-				 <&gcc GCC_MDSS_BYTE0_CLK>,
-				 <&gcc GCC_MDSS_PCLK0_CLK>,
-				 <&gcc GCC_MDSS_ESC0_CLK>;
-		};
+		//framebuffer@90001000 {
+		//	compatible = "simple-framebuffer";
+		//	reg = <0 0x90001000 0 (1920 * 2280 * 3)>;
+		//
+		//	width = <1080>;
+		//	height = <2280>;
+		//	stride = <(1080 * 3)>;
+		//	format = "r8g8b8";
+		//
+		//	power-domains = <&gcc MDSS_GDSC>;
+		//
+		//	clocks = <&gcc GCC_MDSS_AHB_CLK>,
+		//		 <&gcc GCC_MDSS_AXI_CLK>,
+		//		 <&gcc GCC_MDSS_VSYNC_CLK>,
+		//		 <&gcc GCC_MDSS_MDP_CLK>,
+		//		 <&gcc GCC_MDSS_BYTE0_CLK>,
+		//		 <&gcc GCC_MDSS_PCLK0_CLK>,
+		//		 <&gcc GCC_MDSS_ESC0_CLK>;
+		//	status = "disabled";
+		//};
 	};
 
 	gpio-keys {
@@ -81,8 +85,8 @@
 	 */
 	i2c-sensors {
 		compatible = "i2c-gpio";
-		sda-gpios = <&tlmm 14 (GPIO_ACTIVE_HIGH|GPIO_OPEN_DRAIN)>;
-		scl-gpios = <&tlmm 15 (GPIO_ACTIVE_HIGH|GPIO_OPEN_DRAIN)>;
+		sda-gpios = <&tlmm 14 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&tlmm 15 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
 		i2c-gpio,delay-us = <2>; /* ~100 kHz */
 		#address-cells = <1>;
 		#size-cells = <0>;
@@ -93,8 +97,8 @@
 			vdd-supply = <&pm8953_l10>;
 			vddio-supply = <&pm8953_l6>;
 			mount-matrix = "-1", "0", "0",
-					"0", "-1", "0",
-					"0", "0", "1";
+						   "0", "-1", "0",
+						   "0", "0", "1";
 		};
 	};
 
