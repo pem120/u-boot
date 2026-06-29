@@ -14,8 +14,8 @@
 #include <errno.h>
 #include "font.h"
 
-#define SCREEN_WIDTH 2944
-#define SCREEN_HEIGHT 1840
+#define SCREEN_WIDTH 800
+#define SCREEN_HEIGHT 1280
 #define COL_WIDTH 80 // In characters
 
 DECLARE_GLOBAL_DATA_PTR;
